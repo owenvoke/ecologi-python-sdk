@@ -17,18 +17,33 @@ pip install ecologi-sdk
 
 ## Usage
 
+The client is async and uses [aiohttp](https://docs.aiohttp.org).
+
 ```python
+import asyncio
+
 from ecologi import Ecologi
 
-ecologi = Ecologi()
 
-sites = ecologi.impact("owenvoke")
+async def main() -> None:
+    async with Ecologi() as ecologi:
+        impact = await ecologi.impact("owenvoke")
+
+
+asyncio.run(main())
 ```
 
-| Available Methods             | Description                                                                 |
-|:------------------------------|:----------------------------------------------------------------------------|
-| `ecologi.impact('user')`      | Retrieve an `Impact` dict with details about the specified user.            |
-| `ecologi.user_exists('user')` | Retrieve a `boolean` response indicating whether the specified user exists. |
+To reuse an existing `aiohttp.ClientSession` (for example Home Assistant's shared session), pass it in. The client will not close a session it was given.
+
+```python
+ecologi = Ecologi(session=session)
+```
+
+| Available Methods                   | Description                                                                 |
+|:------------------------------------|:----------------------------------------------------------------------------|
+| `await ecologi.impact('user')`      | Retrieve an `Impact` dict with details about the specified user.            |
+| `await ecologi.user_exists('user')` | Retrieve a `boolean` response indicating whether the specified user exists. |
+| `await ecologi.close()`             | Close the session, if the client created it.                                |
 
 ## Change log
 
